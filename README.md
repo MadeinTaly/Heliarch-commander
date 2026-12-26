@@ -50,7 +50,8 @@ npm ci
 npm run commander
 ```
 
-Open `http://127.0.0.1:8790`, then **Add a lamp**: type, name, address. **Test the connection** only reads.
+Open `http://127.0.0.1:8790`, then **Add a lamp**. It looks around by itself and lists the lamps it finds: touch one, then **Add**. If yours is not there, write type, name and
+address; **Test the connection** only reads.
 As soon as a lamp without Heliarch is added, Commander takes over its light and starts a gentle default day.
 
 | Variable | Default | |
@@ -75,7 +76,9 @@ docker compose up -d --build
 
 It answers on port 8790 to the whole home network, and it is open until you [set a password](#who-can-change-things). Do not expose it to the internet.
 
-`npm run discover` looks for lamps on the home network, and only reads. The skill [heliarch-commander](skills/heliarch-commander/SKILL.md) helps to install,
+**Finding lamps.** Those that announce themselves are heard on the whole home network, as the app of WLED does. The others are looked for among the addresses near the one you opened
+the page at. From Docker only the second way works: open the page by address, `http://192.168.1.50:8790`, or from the same network as the lamps. It only reads.
+`npm run discover` does the same from the command line. The skill [heliarch-commander](skills/heliarch-commander/SKILL.md) helps to install,
 find and add them.
 
 It refuses requests that come from other sites, and addresses outside the home network. **Never expose it to the internet without HTTPS and a login in front.**

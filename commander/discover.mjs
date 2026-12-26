@@ -1,5 +1,6 @@
-// npm run discover [-- 192.168.1.0/24] : lamps of the home network that Commander can open. It only reads.
-import { connect, isIPv4 } from 'node:net';
+// The lamps of the home network that Commander can open, for its page and for npm run discover [-- 192.168.1.0/24]. It only reads.
+import { createSocket } from 'node:dgram';
+import { BlockList, connect, isIPv4 } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { call, DRIVERS, esp } from './drivers.mjs';
@@ -25,12 +26,37 @@ export function hostsOf(range) {
   return Array.from({ length: size }, (_, i) => first + i).filter((_, i) => size < 4 || (i > 0 && i < size - 1)).map((v) => [24, 16, 8, 0].map((s) => Math.floor(v / 2 ** s) % 256).join('.'));
 }
 
+// Those that announce themselves (mDNS), as the apps of the makers find them: whoever answers is then asked who it is. Also on another range of
+// the same network. Nothing comes back from inside Docker, and there the range is enough.
+const SERVICES = ['_http._tcp', '_arduino._tcp'], dns = (name) => Buffer.concat([...name.split('.').map((x) => Buffer.concat([Buffer.from([x.length]), Buffer.from(x)])), Buffer.from([0])]);
+export const question = (service) => Buffer.concat([Buffer.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]), dns(`${service}.local`), Buffer.from([0, 12, 0x80, 1])]);
+export const announced = (ms = 1500, [port, group] = [5353, '224.0.0.251']) => new Promise((done) => {
+  const found = new Set(), s = createSocket('udp4'), end = () => { try { s.close(); } catch { /* closed by its error */ } done([...found]); };
+  const services = [...SERVICES, ...Object.values(DRIVERS).map((d) => d.find?.service).filter(Boolean)], ask = () => { for (const x of new Set(services)) s.send(question(x), port, group, () => {}); };
+  s.on('message', (_, from) => found.add(from.address)).on('error', end).bind(0, () => { ask(); setTimeout(ask, ms / 3); setTimeout(end, ms); });
+});
+
+// Where to look, from what is known of the home network: the address the page was opened at, who asks, the computer itself.
+// The inner network of Docker counts only when there is nothing else.
+const INNER = new BlockList(); INNER.addSubnet('172.16.0.0', 12);
+export function around(addresses, home) {
+  const near = [...new Set(addresses.map((a) => String(a ?? '').replace(/^::ffff:/, '')).filter((a) => isIPv4(a) && !a.startsWith('127.') && home.check(a)).map((a) => a.replace(/\d+$/, '0/24')))];
+  const outer = near.filter((r) => !INNER.check(r.split('/')[0]));
+  return (outer.length ? outer : near).slice(0, 2);
+}
+export const mine = () => Object.values(networkInterfaces()).flat().filter((a) => a.family === 'IPv4' && !a.internal).map((a) => a.address);
+
+export async function search(ranges, { home, skip = [], heard = announced, who = identify } = {}) {
+  const found = new Map(), look = async (hosts) => { await Promise.all(Array.from({ length: 64 }, async () => { for (let h; (h = hosts.shift());) { if (found.has(h) || skip.includes(h) || (home && !home.check(h))) continue; found.set(h, null); found.set(h, await who(h)); } })); };
+  await Promise.all([heard().then(look), look(ranges.flatMap(hostsOf))]);
+  return [...found.values()].filter(Boolean).sort((a, b) => a.address.localeCompare(b.address, 'en', { numeric: true }));
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const mine = Object.values(networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal), range = process.argv[2] ?? (mine && `${mine.address}/24`);
+  const here = mine()[0], range = process.argv[2] ?? (here && `${here}/24`);
   if (!range) throw new Error('no network found: give the range, for example 192.168.1.0/24');
   console.log(`Looking in ${range}, reading only.`);
-  const hosts = hostsOf(range), found = [];
-  await Promise.all(Array.from({ length: 24 }, async () => { for (let h; (h = hosts.shift());) { const x = await identify(h); if (x) found.push(x); } }));
+  const found = await search([range]);
   for (const x of found.filter((f) => f.driver)) console.log(`${x.address.padEnd(16)} ${x.driver.padEnd(9)} ${x.name}`);
   const rest = found.filter((f) => !f.driver);
   if (rest.length) console.log(`Not recognised, with a web page: ${rest.map((x) => x.address).join(', ')}`);

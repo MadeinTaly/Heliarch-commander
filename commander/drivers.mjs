@@ -7,7 +7,7 @@
 //     send(address, frame, memory)   memory is an object kept for that lamp
 //     test(address)         reads only, says what answered
 //     bluetooth, without    for a lamp behind a Bluetooth adapter: the RegExp of its addresses (adapter.mjs), and what it cannot do
-//     find: { port, name(address) }   optional, for the search: GET or an equally harmless question
+//     find: { port, name(address), service }   optional, for the search: GET or an equally harmless question; service is its mDNS name, if it has one
 //   })
 import { readdirSync } from 'node:fs';
 import { request } from 'node:http';

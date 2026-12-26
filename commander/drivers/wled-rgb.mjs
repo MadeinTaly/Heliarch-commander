@@ -10,5 +10,5 @@ export default ({ call }) => ({
   },
   send: (address, frame) => call(address, '/json/state', frame),
   test: (address) => info(call, address, false),
-  find: { port: 80, name: (address) => info(call, address, false) }
+  find: { port: 80, service: '_wled._tcp', name: (address) => info(call, address, false) }
 });

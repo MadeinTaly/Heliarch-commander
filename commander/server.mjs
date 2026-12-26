@@ -7,6 +7,7 @@ import { appServer } from 'heliarch/tools/app-server.mjs';
 import { DRIVERS, esp } from './drivers.mjs';
 import { cookie, createAccess, GUEST, refused } from './access.mjs';
 import { stop } from './adapter.mjs';
+import { around, mine, search } from './discover.mjs';
 import { createLamp } from './lamp.mjs';
 import { proxy } from './proxy.mjs';
 
@@ -15,7 +16,7 @@ for (const [net, bits] of [['10.0.0.0', 8], ['172.16.0.0', 12], ['192.168.0.0', 
 const PAGE = { '/commander.svg': ['commander.svg', 'image/svg+xml'], '/': ['index.html', 'text/html; charset=utf-8'], '/shell.js': ['shell.js', 'text/javascript'], '/shell.css': ['shell.css', 'text/css'], '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'], ...Object.fromEntries([180, 192, 512].map((n) => [`/commander-${n}.png`, [`commander-${n}.png`, 'image/png']])) };
 const oops = (status, message, args) => Object.assign(new Error(message), { status, args });
 
-export async function createCommander({ dir, access: first, imported = [], hosts = [], home = HOME, now, log = console.log }) {
+export async function createCommander({ dir, access: first, imported = [], hosts = [], home = HOME, now, log = console.log, seek = search }) {
   const TYPES = [{ id: 'heliarch', label: 'ESP32 with Heliarch', it: 'ESP32 con Heliarch' }, ...Object.entries(DRIVERS).map(([id, { label, it, art, bluetooth }]) => ({ id, label, it, art, bluetooth: Boolean(bluetooth) }))];
   const listFile = `${dir}/_lamps.json`, dayFile = (id) => `${dir}/${id}.json`, lamps = new Map();
   mkdirSync(dir, { recursive: true });
@@ -72,6 +73,7 @@ export async function createCommander({ dir, access: first, imported = [], hosts
   const configs = () => [...lamps.values()].map((x) => x.config);
   const find = (id) => lamps.get(id) ?? (() => { throw oops(404, 'This lamp is no longer in the list.'); })();
 
+  let searching = null;
   const api = {
     'GET lamps': (_, __, req) => { for (const x of lamps.values()) if (x.config.driver === 'heliarch') look(x); return { types: TYPES, lamps: [...lamps.values()].map(shown), access: access.access, protected: access.protected, owner: access.owner(req) }; },
     'POST lamps': ({ name, driver, address }) => {
@@ -87,6 +89,11 @@ export async function createCommander({ dir, access: first, imported = [], hosts
       return { ok: true };
     },
     'DELETE lamps': (_, id) => { find(id); keep(configs().filter((c) => c.id !== id)); unmount(id); rmSync(dayFile(id), { force: true }); return { ok: true }; },
+    // The lamps of the house that are not in the list yet. It only reads, and whoever asks meanwhile gets the same search.
+    'POST search': async (_, __, req) => {
+      searching ??= seek(around([req.headers.host?.split(':')[0], from(req), ...mine()], home), { home, skip: configs().map((c) => c.address.split(/[:/]/)[0]) }).finally(() => { searching = null; });
+      return { found: (await searching).filter((x) => x.driver) };
+    },
     // Reads only. A lamp already in the list is not disturbed by a second connection.
     'POST test': async ({ driver, address: typed }) => {
       const address = typeof typed === 'string' ? typed.trim().replace(/^usb/i, 'usb').replace(/\/\w+$/, (tank) => tank.toUpperCase()) : '';
@@ -143,7 +150,7 @@ export async function createCommander({ dir, access: first, imported = [], hosts
       if (pathname === '/api/login' && req.method === 'POST') { const token = await access.enter((await bodyOf(req)).password, from(req)); res.setHeader('Set-Cookie', cookie(token)); return json(200, { ok: true }); }
       if (pathname === '/api/logout' && req.method === 'POST') { res.setHeader('Set-Cookie', cookie()); return json(200, { ok: true }); }
       if (pathname === '/api/access' && req.method === 'PUT') { const token = await access.change(await bodyOf(req), from(req)); if (token) res.setHeader('Set-Cookie', cookie(token)); return json(200, { ok: true }); }
-      const [, what, which] = pathname.match(/^\/api\/(lamps|test)(?:\/([a-z][a-z0-9-]*))?$/) ?? [], route = api[`${req.method} ${what}`];
+      const [, what, which] = pathname.match(/^\/api\/(lamps|test|search)(?:\/([a-z][a-z0-9-]*))?$/) ?? [], route = api[`${req.method} ${what}`];
       if (route) {
         if (req.method !== 'GET' && !access.owner(req)) throw refused();
         return json(200, await route(await bodyOf(req), which, req));

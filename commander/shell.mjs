@@ -128,7 +128,13 @@ function edit(lamp) {
     if (!confirm(t(lamp.driver === 'heliarch' ? 'Remove {0} from the list? The device keeps working.' : typeOf(lamp.driver).bluetooth ? 'Remove {0}? The day drawn for it is lost, and within 15 minutes the lamp goes back to its own schedule.' : 'Remove {0}? The day drawn for it is lost, and the light stays as it is now.', lamp.name))) return;
     work(drop, async () => { await ask('DELETE', `/api/lamps/${lamp.id}`); box.close(); if (open === lamp.id) location.hash = ''; await refresh(); });
   } });
-  form.append(el('h2', { textContent: lamp ? t('Edit {0}', lamp.name) : t('Add a lamp') }), field('Type', type), field('Name', name), field('Address', address), warn, el('div', { className: 'row' }, test), said,
+  // Found by itself, like the maker's own app does. Choosing one only fills the fields: a lamp without Heliarch changes its light as soon as it is added.
+  const near = el('div', { className: 'near' }), looking = el('p', { className: 'hint', textContent: t('Looking for lamps on the home network') }); looking.setAttribute('role', 'status'); near.append(looking);
+  if (!lamp) ask('POST', '/api/search').then(({ found }) => {
+    looking.textContent = t(found.length ? 'Found on the home network' : 'No new lamps found. Write the address.');
+    near.append(...found.map((x) => el('button', { type: 'button', className: 'found', onclick: () => { type.value = x.driver; name.value = x.name.slice(0, 40); address.value = x.address; said.textContent = ''; tell(); save.focus(); } }, art(x.driver), el('b', { textContent: x.name }), el('small', { textContent: `${labelOf(typeOf(x.driver))} · ${x.address}` }))));
+  }, () => { near.hidden = true; });
+  form.append(el('h2', { textContent: lamp ? t('Edit {0}', lamp.name) : t('Add a lamp') }), ...(lamp ? [] : [near]), field('Type', type), field('Name', name), field('Address', address), warn, el('div', { className: 'row' }, test), said,
     el('div', { className: 'row' }, save, el('button', { type: 'button', textContent: t('Cancel'), onclick: () => box.close() }), ...(drop ? [drop] : [])));
   box.onclose = () => { box.remove(); document.getElementById(lamp ? `edit-${lamp.id}` : 'add')?.focus(); };
   document.body.append(box); box.showModal(); (lamp ? name : type).focus();
