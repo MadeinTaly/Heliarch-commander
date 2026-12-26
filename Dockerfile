@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run site && mkdir /data && chown node /data
+RUN npm run build && mkdir /data && chown node /data
 ENV HOST=0.0.0.0 DATA=/data
 USER node
 EXPOSE 8790

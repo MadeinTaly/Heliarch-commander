@@ -1,6 +1,6 @@
 // The app served from here, its requests answered by an ESP32 that runs Heliarch. The day stays in the device.
 import { request } from 'node:http';
-import { appServer } from '../tools/app-server.mjs';
+import { appServer } from 'heliarch/tools/app-server.mjs';
 
 const files = appServer(null), KEEP = ['content-type', 'content-length', 'authorization'];
 const pick = (headers) => Object.fromEntries(KEEP.filter((k) => headers[k]).map((k) => [k, headers[k]]));

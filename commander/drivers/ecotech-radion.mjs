@@ -1,5 +1,5 @@
 // EcoTech Radion, which speaks only Bluetooth, through an adapter: the one of this computer or of another one of the house.
-import { BLE } from '../../profile/ble.mjs';
+import { BLE } from 'heliarch/profile/ble.mjs';
 import { bluetooth, PLACE } from '../adapter.mjs';
 
 const { channels: number, without } = BLE['ecotech-radion'], HOLD = 900; // seconds: if Commander stops, the lamps go back to their own schedule after this

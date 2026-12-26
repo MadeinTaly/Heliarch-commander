@@ -79,5 +79,5 @@ Then tell the person how to share it: a pull request that adds the file to `comm
 ## 6. When there is nothing to talk to
 
 The light itself is usually fine: LEDs, drivers and power supply outlive the electronics that command them. An ESP32 with Heliarch takes the place of the dead controller, and the day then runs in
-the lamp, without any computer. Use the main skill, [heliarch](../../SKILL.md): it starts from how the LED drivers are dimmed. Mains voltage and capacitors that stay charged
+the lamp, without any computer. Use the main skill, [heliarch](https://github.com/MadeinTaly/Heliarch/blob/main/SKILL.md): it starts from how the LED drivers are dimmed. Mains voltage and capacitors that stay charged
 are inside: whoever is not used to them asks someone who is.

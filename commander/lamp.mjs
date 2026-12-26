@@ -1,7 +1,7 @@
 // One lamp under command: the device of the app (tools/device.mjs works out the day), with a driver that carries its levels.
-import { BOARDS, CHIPS } from '../profile/read.mjs';
-import { check } from '../profile/check.mjs';
-import { createDevice } from '../tools/device.mjs';
+import { BOARDS, CHIPS } from 'heliarch/profile/read.mjs';
+import { check } from 'heliarch/profile/check.mjs';
+import { createDevice } from 'heliarch/tools/device.mjs';
 import { DRIVERS } from './drivers.mjs';
 
 const RETRY = 15000, REPEAT = 60000; // a lamp that restarted alone gets its light back within REPEAT

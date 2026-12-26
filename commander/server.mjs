@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { BlockList, isIP, isIPv4 } from 'node:net';
-import { appServer } from '../tools/app-server.mjs';
+import { appServer } from 'heliarch/tools/app-server.mjs';
 import { DRIVERS, esp } from './drivers.mjs';
 import { cookie, createAccess, GUEST, refused } from './access.mjs';
 import { stop } from './adapter.mjs';

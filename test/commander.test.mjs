@@ -211,6 +211,6 @@ test('ReefLED and AI HD are recognised on the network', async (t) => {
   assert.equal(await one((m, url) => ({ '/api/identity': { response_code: 0, product: 'Prime HD', firmware: '2.2.0', parent: '' }, '/api/colors': { ...seven, response_code: 0 } })[url]), 'ai-hd');
 });
 test('every sentence of a driver is translated', () => {
-  const text = readFileSync(new URL('../web/i18n.mjs', import.meta.url), 'utf8');
+  const text = readFileSync(new URL(import.meta.resolve('heliarch/web/i18n.mjs')), 'utf8');
   for (const f of ['reefled', 'ai-hd', 'xaqua']) for (const [, said] of readFileSync(new URL(`../commander/drivers/${f}.mjs`, import.meta.url), 'utf8').matchAll(/Error\('([A-Z][^']*\.)'\)/g)) assert.ok(text.includes(`'${said}':`), said);
 });

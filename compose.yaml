@@ -1,0 +1,10 @@
+# With TZ in .env: docker compose up -d --build
+services:
+  commander:
+    build: .
+    image: heliarch-commander
+    restart: unless-stopped
+    ports: ["8790:8790"]
+    environment: {TZ: "${TZ:?write your time zone in .env, for example TZ=America/New_York}", HOSTS: "${HOSTS:-}"}
+    volumes: ["commander-data:/data"]   # lamps, days, and your own drivers in /data/drivers
+volumes: {commander-data: {}}

@@ -3,25 +3,25 @@
 The manager of the lamps of the house. One page lists them all; choosing one opens Heliarch for it, as if the firmware were
 installed on that lamp. It works for those that have it, and for those you cannot or do not want to open.
 
-![Commander on a computer: the lamps on the left, and on the right the app of the one that is open](../docs/commander.png)
+![Commander on a computer: the lamps on the left, and on the right the app of the one that is open](docs/commander.png)
 
 | The day of a lamp, drawn by hand | From the phone |
 |---|---|
-| <img src="../docs/commander-day.png" width="560" alt="The day of a lamp as coloured slots, from sunrise to night"> | <img src="../docs/commander-phone.png" width="380" alt="The list of the lamps, and one of them open, on a phone"> |
+| <img src="docs/commander-day.png" width="560" alt="The day of a lamp as coloured slots, from sunrise to night"> | <img src="docs/commander-phone.png" width="380" alt="The list of the lamps, and one of them open, on a phone"> |
 
 These are simulated lamps. This is a real one, the author's reef: an ESP32 with Heliarch, opened and moved by hand from Commander.
 
-[![The colours change in Commander and over the reef](../docs/commander-reef.webp)](https://madeintaly.github.io/Heliarch/commander-reef.mp4)
+[![The colours change in Commander and over the reef](docs/commander-reef.webp)](https://madeintaly.github.io/Heliarch/commander-reef.mp4)
 
 Twice as fast here: [watch the video](https://madeintaly.github.io/Heliarch/commander-reef.mp4) at normal speed, 27 seconds. The camera is [Shoalgaze](https://github.com/MadeinTaly/Shoalgaze).
 
 | Its day | Blue | Pink |
 |---|---|---|
-| ![The reef in the light of its day](../docs/commander-reef-day.jpg) | ![The same reef in blue light](../docs/commander-reef-blue.jpg) | ![The same reef in pink light](../docs/commander-reef-pink.jpg) |
+| ![The reef in the light of its day](docs/commander-reef-day.jpg) | ![The same reef in blue light](docs/commander-reef-blue.jpg) | ![The same reef in pink light](docs/commander-reef-pink.jpg) |
 
 | Type | Lamp | Where the day runs | Tried on a real lamp |
 |---|---|---|---|
-| ESP32 with Heliarch | an ESP32 with the [Heliarch firmware](../firmware/README.md) | **in the lamp** | yes, the author's: colours by hand and back to its day |
+| ESP32 with Heliarch | an ESP32 with the [Heliarch firmware](https://github.com/MadeinTaly/Heliarch/blob/main/firmware/README.md) | **in the lamp** | yes, the author's: colours by hand and back to its day |
 | WLED, adjustable white | WLED on a white strip with adjustable temperature | in Commander | no |
 | WLED, colour strip | WLED on an RGB strip | in Commander | no |
 | Xaqua, original firmware | Xaqua Utopya, Smart Connector | in Commander | its commands, for months, by an earlier program; the day run by Commander, no |
@@ -33,7 +33,7 @@ Twice as fast here: [watch the video](https://madeintaly.github.io/Heliarch/comm
 **First experimental version: do not use it over animals yet.** The only real lamp it has commanded is the author's ESP32 with Heliarch, for a few minutes: all the others were simulated. If you try it on a bench, tell how it
 went.
 
-The app is the same one the ESP32 devices use, not a copy: a change to it reaches both.
+The app is the same one the ESP32 devices use, not a copy: it comes from [Heliarch](https://github.com/MadeinTaly/Heliarch), see [the two repositories](#the-two-repositories).
 
 **On a lamp without Heliarch the experience is limited, because commands are translated for it.** The app says so. And **when the
 day runs in Commander, it stops with Commander**: if the computer is off, or the network is down, the lamp stays at the last level
@@ -43,11 +43,9 @@ it received, except those over Bluetooth. A lamp with the Heliarch firmware does
 
 Node.js 20.10 or later.
 
-Commander is on the branch `commander`, not on `main`:
-
 ```
-git clone -b commander https://github.com/MadeinTaly/Heliarch.git
-cd Heliarch
+git clone https://github.com/MadeinTaly/Heliarch-commander.git
+cd Heliarch-commander
 npm ci
 npm run commander
 ```
@@ -66,18 +64,18 @@ As soon as a lamp without Heliarch is added, Commander takes over its light and 
 | `BLUETOOTH_KEY` | | the same word here and where `npm run bluetooth` runs: then the adapter serves only who has it. It is sent to every adapter a lamp names: protect Commander too |
 | `TZ` | the one of the computer | the day follows this time zone |
 
-A list of lamps can also be given the first time, as in [lamps.example.yaml](lamps.example.yaml): `npm run commander -- my-lamps.yaml`.
+A list of lamps can also be given the first time, as in [lamps.example.yaml](commander/lamps.example.yaml): `npm run commander -- my-lamps.yaml`.
 
 With Docker, from the same folder. Write your own time zone, the day follows it: without one it does not start.
 
 ```
-echo "TZ=America/New_York" > commander/.env
-docker compose -f commander/compose.yaml up -d --build
+echo "TZ=America/New_York" > .env
+docker compose up -d --build
 ```
 
 It answers on port 8790 to the whole home network, and it is open until you [set a password](#who-can-change-things). Do not expose it to the internet.
 
-`npm run discover` looks for lamps on the home network, and only reads. The skill [heliarch-commander](../skills/heliarch-commander/SKILL.md) helps to install,
+`npm run discover` looks for lamps on the home network, and only reads. The skill [heliarch-commander](skills/heliarch-commander/SKILL.md) helps to install,
 find and add them.
 
 It refuses requests that come from other sites, and addresses outside the home network. **Never expose it to the internet without HTTPS and a login in front.**
@@ -101,7 +99,7 @@ lamps: [...]
 ```
 
 - Commander keeps no password, only what is needed to recognise it. The browser gets a cookie, and a new password sends away those that were in.
-- It protects Commander, not the lamps: an ESP32 with Heliarch has [a password of its own](../firmware/README.md#who-can-change-things), and a WLED or another lamp can still be
+- It protects Commander, not the lamps: an ESP32 with Heliarch has [a password of its own](https://github.com/MadeinTaly/Heliarch/blob/main/firmware/README.md#who-can-change-things), and a WLED or another lamp can still be
   commanded directly by whoever is on the network.
 - Over plain HTTP whoever listens on the network can read it.
 - Forgotten? Stop Commander, delete `_access.json` from its data folder and start it again: it is open, the lamps and their days stay.
@@ -110,7 +108,7 @@ lamps: [...]
 
 Some lamps speak only Bluetooth. There are two ways to them, choose one:
 
-- an ESP32 near the lamp, as a [Bluetooth gateway](../firmware/README.md#bluetooth-gateway): it runs the day by itself, and Commander only opens it, like any ESP32 with Heliarch;
+- an ESP32 near the lamp, as a [Bluetooth gateway](https://github.com/MadeinTaly/Heliarch/blob/main/firmware/README.md#bluetooth-gateway): it runs the day by itself, and Commander only opens it, like any ESP32 with Heliarch;
 - **a Bluetooth adapter**, for example a USB one: Commander runs the day and speaks to the lamp through it. It can be in the computer of Commander or in another one, near the lamp.
 
 For the adapter, on the computer that has it, install the library once: `npm install --no-save @stoprocent/noble`. On Linux it needs direct access to the
@@ -137,11 +135,22 @@ The protocol is the work of [home-assistant-ecotech-mobius](https://github.com/d
 The app is gone, the cloud is closed, but the LEDs still work. **You can bring it back.** This project started from an 800 euro Xaqua fixture that was no longer
 supported, and is lit again every day.
 
-The skill [heliarch-driver](../skills/heliarch-driver/SKILL.md) guides you, or your coding assistant, through it: find out how your own lamp is spoken to, describe it,
-write a small driver, try it safely. Then the whole Heliarch app commands your lamp. If it no longer talks to anything, the main skill gives it a new
-controller with an ESP32.
+The skill [heliarch-driver](skills/heliarch-driver/SKILL.md) guides you, or your coding assistant, through it: find out how your own lamp is spoken to, describe it,
+write a small driver, try it safely. Then the whole Heliarch app commands your lamp. If it no longer talks to anything, the skill of [Heliarch](https://github.com/MadeinTaly/Heliarch/blob/main/SKILL.md) gives it a
+new controller with an ESP32.
 
 Made one? Send it: the next person with the same dead lamp only has to choose it from the list.
+
+## The two repositories
+
+| | Holds |
+|---|---|
+| [Heliarch](https://github.com/MadeinTaly/Heliarch) | the ESP32 firmware, the app, the YAML profiles and their checks, the simulator |
+| **Heliarch-commander**, this one | the page with all the lamps, the drivers for lamps without Heliarch, Docker |
+
+Commander takes the app and the checks from Heliarch as a dependency, fixed to one commit in [package.json](package.json): nothing is copied, and nothing changes here until
+that line does. To move to a newer Heliarch, put the new commit in that line, then `npm install && npm test`.
+A change to the app goes to Heliarch; a driver, or this page, here. It was a branch of Heliarch, `commander`, until December 2026.
 
 ## What it does not do
 

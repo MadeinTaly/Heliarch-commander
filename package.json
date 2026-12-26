@@ -1,0 +1,25 @@
+{
+  "name": "heliarch-commander",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One page for all the lamps of a house, with the app of Heliarch: aquariums, terrariums and greenhouses",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "commander": "npm run -s build && node commander/commander.mjs",
+    "discover": "node commander/discover.mjs",
+    "bluetooth": "node commander/bluetooth.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "esbuild": "^0.28.2",
+    "heliarch": "https://github.com/MadeinTaly/Heliarch/archive/d7142164c36ca0f592327a96a11a2d4e2eb3bbf4.tar.gz",
+    "three": "^0.188.0",
+    "yaml": "^2.9.1"
+  }
+}

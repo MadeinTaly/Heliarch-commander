@@ -5,7 +5,7 @@ description: Install Heliarch Commander, the page that manages all the aquarium,
 
 # Install Commander and find the lamps
 
-Commander serves one page that lists the lamps; each opens in the Heliarch app. Read [commander/README.md](../../commander/README.md)
+Commander serves one page that lists the lamps; each opens in the Heliarch app. Read [README.md](../../README.md)
 first: types, variables and limits are there. Paths are relative to the root of the repository.
 
 There are animals under these lamps. Two rules hold for the whole job:
@@ -21,7 +21,7 @@ which lamps they have, the range of the home network, the time zone.
 
 ## 2. Install
 
-It is on the branch `commander`. With Docker: the user's time zone in `commander/.env` (`TZ=America/New_York`), then `docker compose -f commander/compose.yaml up -d --build`. Without: Node.js 20.10 or later, `npm ci`, `npm run commander`,
+With Docker: the user's time zone in `.env` (`TZ=America/New_York`), then `docker compose up -d --build`. Without: Node.js 20.10 or later, `npm ci`, `npm run commander`,
 and a service that starts it again after a power cut. Set `TZ`, or the day is shifted by hours.
 
 Check that `http://<host>:8790` answers and that the data survive a restart. If the page is reached by a name with dots, put it in `HOSTS`.

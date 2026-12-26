@@ -12,7 +12,7 @@ import { DRIVERS } from '../commander/drivers.mjs';
 import { createLamp } from '../commander/lamp.mjs';
 import { createMobius, decode, encode, find, groupOf, PIPES, program, readAdvert, SERVICE } from '../commander/mobius.mjs';
 import { createCommander } from '../commander/server.mjs';
-import { BLE } from '../profile/ble.mjs';
+import { BLE } from 'heliarch/profile/ble.mjs';
 
 const hex = (s) => Buffer.from(s, 'hex'), FULL = [1, 16, 17, 18, 19, 20, 21, 22, 23, 31, 32, 100, 101];
 const advert = (tank, model = 195) => { const b = Buffer.alloc(25); b[0] = 2; b[1] = 2; b.writeUInt16LE(model, 2); b.writeUInt16LE(tank, 9); return b; };
@@ -46,7 +46,7 @@ test('byte for byte as the reference code', () => {
   const f = decode(hex('02df17030000001300008503000d010110111213141516171f206465e396')); assert.deepEqual([f.id, [...find(f.payload, 901)]], [3, FULL]);
 });
 test('the firmware and Commander use the same numbers', () => {
-  const c = readFileSync(new URL('../firmware/heliarch/mobius.h', import.meta.url), 'utf8');
+  const c = readFileSync(new URL(import.meta.resolve('heliarch/firmware/heliarch/mobius.h')), 'utf8');
   for (const [name, uuid] of [['SERVICE', SERVICE], ['TX_DATA', PIPES.more], ['TX_FINAL', PIPES.last], ['RX_DATA', PIPES.part], ['RX_FINAL', PIPES.end]]) assert.equal(c.match(new RegExp(`${name} = "([^"]+)"`))[1].replaceAll('-', ''), uuid);
 });
 test('damaged messages and noise are not believed', () => {
@@ -177,7 +177,7 @@ test('the adapter of this computer is a process of its own, started again when i
   made[1].emit('exit'); const failed = local(start); made[2].emit('error', new Error('EAGAIN')); await assert.rejects(failed, /does not work/);
 });
 test('every sentence is in Italian too', () => {
-  const words = readFileSync(new URL('../web/i18n.mjs', import.meta.url), 'utf8');
+  const words = readFileSync(new URL(import.meta.resolve('heliarch/web/i18n.mjs')), 'utf8');
   for (const f of ['mobius.mjs', 'bluetooth.mjs', 'adapter.mjs', 'drivers/ecotech-radion.mjs']) for (const [, s] of readFileSync(new URL(`../commander/${f}`, import.meta.url), 'utf8').matchAll(/(?:oops|Error)\('([A-Z][^']*[.])'/g)) assert.ok(words.includes(`'${s}':`), s);
   assert.ok(readdirSync(new URL('../commander/drivers', import.meta.url)).includes('ecotech-radion.mjs'));
 });

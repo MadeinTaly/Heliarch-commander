@@ -1,6 +1,6 @@
 // The page of Commander: the lamps of the house, and the Heliarch app of the one that is open. The app runs in a frame of its
 // own: leaving a lamp throws the frame's page away, and with it its polling and its 3D view.
-import { lang, t } from '../web/i18n.mjs';
+import { lang, t } from 'heliarch/web/i18n.mjs';
 import { watch } from './install.mjs';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
